@@ -1,7 +1,6 @@
 import { getSupabase, type Env } from '../lib/supabase'
 import { runResearch } from '../lib/groq'
 import { generateSiteFiles } from '../lib/templates'
-import { deployToCloudflarePages, ensurePagesProject } from '../lib/deploy'
 import type { ResearchOutput, TaskType, TaskStatus } from '../lib/types'
 
 function json(data: unknown, status = 200): Response {
@@ -153,25 +152,62 @@ async function buildAndDeployAsync(env: Env, projectId: string, research: Resear
   try {
     await createTaskRow(env, projectId, 'build')
     const files = generateSiteFiles(research)
-    await completeTaskRow(env, projectId, 'build', { files: files.map((f) => f.path) })
+    const htmlContent = files.find((f) => f.path === 'index.html')?.content || ''
+    await completeTaskRow(env, projectId, 'build', { filesGenerated: files.map((f) => f.path) })
 
-    await ensurePagesProject(env)
+    // Store HTML in research JSON and set deploy URL to point to our Worker
+    const researchWithSite = {
+      ...research,
+      _site_html: htmlContent,
+    }
+
     await createTaskRow(env, projectId, 'deploy')
-    await supabase.from('projects').update({ status: 'deploying' }).eq('id', projectId)
-
-    const deployment = await deployToCloudflarePages(files, research.brand.name, env)
 
     await supabase
       .from('projects')
-      .update({ status: 'live', deploy_url: deployment.url })
+      .update({
+        status: 'live',
+        research: researchWithSite,
+        deploy_url: projectId, // frontend will construct full URL as /sites/{id}
+      })
       .eq('id', projectId)
 
-    await completeTaskRow(env, projectId, 'deploy', deployment)
+    await completeTaskRow(env, projectId, 'deploy', { url: `/sites/${projectId}` })
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Build failed'
     await supabase.from('projects').update({ status: 'failed', error: msg }).eq('id', projectId)
     await failTaskRow(env, projectId, 'deploy', msg)
   }
+}
+
+// --- GET /sites/:id (public, no auth) ---
+export async function serveSite(
+  _request: Request,
+  env: Env,
+  _ctx: ExecutionContext,
+  params: Record<string, string>,
+): Promise<Response> {
+  const supabase = getSupabase(env)
+  const { data, error: err } = await supabase
+    .from('projects')
+    .select('research, status')
+    .eq('id', params.id)
+    .single()
+
+  if (err || !data || data.status !== 'live') {
+    return new Response('Site not found', { status: 404 })
+  }
+
+  const research = data.research as unknown as Record<string, unknown>
+  const html = research?.['_site_html'] as string | undefined
+
+  if (!html) {
+    return new Response('Site content not available', { status: 404 })
+  }
+
+  return new Response(html, {
+    headers: { 'Content-Type': 'text/html; charset=utf-8' },
+  })
 }
 
 // --- GET /api/projects/:id/tasks ---

@@ -184,7 +184,7 @@ function DashboardInner() {
             <Badge variant={status.variant}>{status.label}</Badge>
           </div>
           {project.deploy_url && (
-            <a href={project.deploy_url} target="_blank" rel="noopener noreferrer">
+            <a href={`${process.env.NEXT_PUBLIC_API_URL}/sites/${project.deploy_url}`} target="_blank" rel="noopener noreferrer">
               <Button variant="outline" size="sm">
                 <ExternalLink className="mr-2 h-4 w-4" />View Live
               </Button>
@@ -229,9 +229,9 @@ function DashboardInner() {
           {project.deploy_url && (
             <div className="mt-6 rounded-xl border border-green-500/20 bg-green-500/5 p-6 text-center">
               <p className="text-lg font-semibold text-green-500">Deployed!</p>
-              <a href={project.deploy_url} target="_blank" rel="noopener noreferrer"
+              <a href={`${process.env.NEXT_PUBLIC_API_URL}/sites/${project.deploy_url}`} target="_blank" rel="noopener noreferrer"
                  className="mt-2 inline-flex items-center gap-1 text-sm text-blue-400 hover:underline">
-                {project.deploy_url}
+                {`${process.env.NEXT_PUBLIC_API_URL}/sites/${project.deploy_url}`}
                 <ExternalLink className="h-3 w-3" />
               </a>
             </div>

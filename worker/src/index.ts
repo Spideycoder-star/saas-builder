@@ -5,6 +5,7 @@ import {
   getProject,
   approveProject,
   getTasks,
+  serveSite,
 } from './routes/projects'
 
 type RouteHandler = (
@@ -62,6 +63,7 @@ const routes: Route[] = [
   { method: 'GET', ...compileRoute('/api/projects/:id'), handler: getProject },
   { method: 'POST', ...compileRoute('/api/projects/:id/approve'), handler: approveProject },
   { method: 'GET', ...compileRoute('/api/projects/:id/tasks'), handler: getTasks },
+  { method: 'GET', ...compileRoute('/sites/:id'), handler: serveSite },
 ]
 
 function addCors(response: Response, origin: string): Response {

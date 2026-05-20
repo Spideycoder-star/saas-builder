@@ -31,7 +31,7 @@ export function ProjectCard({ project }: { project: Project }) {
         <div className="flex items-center gap-4 text-xs text-muted-foreground">
           {project.deploy_url && (
             <a
-              href={project.deploy_url}
+              href={`${process.env.NEXT_PUBLIC_API_URL}/sites/${project.deploy_url}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-blue-400 hover:underline"
