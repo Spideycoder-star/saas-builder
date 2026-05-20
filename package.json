@@ -1,0 +1,11 @@
+{
+  "name": "saas-builder",
+  "private": true,
+  "scripts": {
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:worker": "cd worker && npm run dev",
+    "build:template": "cd templates/saas-landing && npm run build",
+    "deploy:worker": "cd worker && npm run deploy",
+    "deploy:frontend": "cd frontend && npm run deploy"
+  }
+}

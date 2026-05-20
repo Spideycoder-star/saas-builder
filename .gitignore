@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.next/
+.env
+.env.local
+*.log
+.wrangler/
+frontend/out/
+frontend/.next/
+worker/node_modules/
+frontend/node_modules/
+templates/*/node_modules/
+templates/*/dist/
+worker/.dev.vars
+frontend/.env.local

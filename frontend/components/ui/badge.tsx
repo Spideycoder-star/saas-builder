@@ -1,0 +1,31 @@
+import * as React from 'react'
+import { clsx } from 'clsx'
+
+type BadgeVariant = 'default' | 'success' | 'warning' | 'danger' | 'info'
+
+interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
+  variant?: BadgeVariant
+}
+
+const variantStyles: Record<BadgeVariant, string> = {
+  default: 'bg-secondary text-secondary-foreground',
+  success: 'bg-green-500/10 text-green-500 border-green-500/20',
+  warning: 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20',
+  danger: 'bg-red-500/10 text-red-500 border-red-500/20',
+  info: 'bg-blue-500/10 text-blue-500 border-blue-500/20',
+}
+
+export function Badge({ className, variant = 'default', children, ...props }: BadgeProps) {
+  return (
+    <span
+      className={clsx(
+        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium',
+        variantStyles[variant],
+        className,
+      )}
+      {...props}
+    >
+      {children}
+    </span>
+  )
+}
